@@ -10,7 +10,7 @@ import gradio as gr
 tokenizer = AutoTokenizer.from_pretrained("microsoft/DialoGPT-large")
 model = AutoModelForCausalLM.from_pretrained("microsoft/DialoGPT-large")
 
-def dialogpt(text):
+def tay_demo(text):
     # encode the new user input, add the eos_token and return a tensor in Pytorch
     for step in range(50000):
 
@@ -36,4 +36,4 @@ examples = [
             ["How far away is the moon?"],
 ]
 
-gr.Interface(dialogpt, inputs, outputs, title=title, description=description, article=article, examples=examples).launch(debug=True)
+gr.Interface(tay_demo,inputs, outputs, title=title, description=description, article=article, examples=examples).launch(debug=True)
