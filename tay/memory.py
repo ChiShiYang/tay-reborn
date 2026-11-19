@@ -16,3 +16,11 @@ def connect(path=DB_FILE):
     db.execute("PRAGMA secure_delete = ON")  # "forget" must really erase
     db.executescript(SCHEMA)
     return db
+
+
+def remember(db, author, message, decision, draft=None, final=None, reason=None):
+    with db:
+        db.execute(
+            "INSERT INTO exchanges(author, message, decision, draft, final, reason) VALUES (?,?,?,?,?,?)",
+            (author, message, decision, draft, final, reason),
+        )
