@@ -1,9 +1,11 @@
 """Bot memory in one SQLite file. Only human decisions turn text into something the bot reuses."""
 import pathlib
+import re
 import sqlite3
 
 DB_FILE = pathlib.Path(__file__).parent / "memory.db"
 HISTORY = 6  # last approved exchanges with the same author
+EXAMPLES = 4  # similar approved exchanges with anyone
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS exchanges(
@@ -37,3 +39,20 @@ def history(db, author):
         (author, HISTORY),
     ).fetchall()
     return rows[::-1]
+
+
+def _stems(text):
+    return {word[:5] for word in re.findall(r"\w+", text.lower()) if len(word) > 3}
+
+
+def examples(db, author, message):
+    """Similar exchanges with other authors, operator-edited ones first among equals."""
+    # ponytail: word-prefix overlap over a full scan; switch to embeddings past a few thousand rows
+    wanted = _stems(message)
+    rows = db.execute(
+        f"SELECT id, message, final, decision = 'edited' FROM exchanges WHERE author != ? AND {GOOD}",
+        (author,),
+    )
+    scored = [(len(wanted & _stems(m)), edited, i, m, f) for i, m, f, edited in rows]
+    best = sorted((s for s in scored if s[0]), reverse=True)[:EXAMPLES]
+    return [{"message": m, "reply": f} for *_, m, f in best]
