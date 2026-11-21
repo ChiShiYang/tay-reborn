@@ -68,3 +68,8 @@ def learn(db, text):
 def lessons(db):
     """(id, text), oldest first."""
     return db.execute("SELECT id, text FROM lessons ORDER BY id DESC LIMIT ?", (LESSONS,)).fetchall()[::-1]
+
+
+def unlearn(db, lesson_id):
+    with db:
+        return db.execute("DELETE FROM lessons WHERE id = ?", (lesson_id,)).rowcount
