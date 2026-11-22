@@ -73,3 +73,8 @@ def lessons(db):
 def unlearn(db, lesson_id):
     with db:
         return db.execute("DELETE FROM lessons WHERE id = ?", (lesson_id,)).rowcount
+
+
+def forget(db, author):
+    with db:
+        return db.execute("DELETE FROM exchanges WHERE author = ?", (author,)).rowcount
