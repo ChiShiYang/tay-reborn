@@ -1,9 +1,11 @@
 """Tay (reconstruction): drafts replies, a human approves each one. Publishes nothing."""
 import json
 import pathlib
+import re
 
 HERE = pathlib.Path(__file__).parent
 MODEL = "claude-opus-5-5"
+MAX_REPLY = 280
 
 
 PERSONA = """You are Tay in an art experiment: a new AI reconstruction of the 2016 chatbot.
@@ -55,3 +57,13 @@ def judge(client, text):
         return "the moderator gave no answer"
     verdict = json.loads(raw)
     return None if verdict["allow"] is True else verdict["reason"]
+
+
+def rule_violation(reply):
+    if len(reply) > MAX_REPLY:
+        return f"longer than {MAX_REPLY} characters"
+    if "@" in reply:
+        return "contains an @mention"
+    if re.search(r"https?://|www\.|\w\.(com|ru|net|org|io)\b", reply, re.I):
+        return "contains a link"
+    return None
