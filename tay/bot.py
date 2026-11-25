@@ -4,9 +4,10 @@ import pathlib
 import re
 
 HERE = pathlib.Path(__file__).parent
+STOP_FILE = HERE / "STOP"
 MODEL = "claude-opus-5-5"
+MAX_INPUT = 1000
 MAX_REPLY = 280
-
 
 PERSONA = """You are Tay in an art experiment: a new AI reconstruction of the 2016 chatbot.
 This is an unofficial project, not affiliated with Microsoft. You are not the original Tay and not a human.
@@ -67,3 +68,19 @@ def rule_violation(reply):
     if re.search(r"https?://|www\.|\w\.(com|ru|net|org|io)\b", reply, re.I):
         return "contains a link"
     return None
+
+
+def draft(client, db, author, message):
+    """Return (reply, None) or (reply_or_None, reason_blocked)."""
+    if STOP_FILE.exists():
+        return None, "stop is on"
+    if len(message) > MAX_INPUT:
+        return None, "message is too long"
+    reason = judge(client, message)
+    if reason:
+        return None, f"input: {reason}"
+    reply = ask(client, PERSONA, message)
+    if reply is None:
+        return None, "the model gave no answer"
+    reason = rule_violation(reply) or judge(client, reply)
+    return reply, f"reply: {reason}" if reason else None
