@@ -87,7 +87,9 @@ def draft(client, db, author, message):
     reason = judge(client, message)
     if reason:
         return None, f"input: {reason}"
-    reply = ask(client, PERSONA, message, history=memory.history(db, author))
+    similar = memory.examples(db, author, message)
+    text = json.dumps({"examples": similar, "message": message}, ensure_ascii=False) if similar else message
+    reply = ask(client, PERSONA, text, history=memory.history(db, author))
     if reply is None:
         return None, "the model gave no answer"
     reason = rule_violation(reply) or judge(client, reply)
