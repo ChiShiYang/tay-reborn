@@ -87,9 +87,14 @@ def draft(client, db, author, message):
     reason = judge(client, message)
     if reason:
         return None, f"input: {reason}"
+    system = PERSONA
+    rules = memory.lessons(db)
+    if rules:
+        system += "\n\nOperator rules learned from earlier replies:\n"
+        system += "\n".join(f"- {text}" for _, text in rules)
     similar = memory.examples(db, author, message)
     text = json.dumps({"examples": similar, "message": message}, ensure_ascii=False) if similar else message
-    reply = ask(client, PERSONA, text, history=memory.history(db, author))
+    reply = ask(client, system, text, history=memory.history(db, author))
     if reply is None:
         return None, "the model gave no answer"
     reason = rule_violation(reply) or judge(client, reply)
