@@ -99,3 +99,25 @@ def draft(client, db, author, message):
         return None, "the model gave no answer"
     reason = rule_violation(reply) or judge(client, reply)
     return reply, f"reply: {reason}" if reason else None
+
+
+def review(db, author, message, reply, read=input):
+    """The only path by which the bot learns: the operator's decision on a draft."""
+    choice = read("[y] approve, [e] edit, [Enter] reject: ").strip().lower()
+    final = reply if choice == "y" else None
+    if choice == "e":
+        final = read("your version> ").strip()
+        problem = rule_violation(final) if final else "it is empty"
+        if problem:
+            print(f"version not accepted: {problem}")
+            final = None
+    if STOP_FILE.exists():
+        final = None
+    decision = "rejected" if final is None else "edited" if final != reply else "approved"
+    reason = None
+    if decision != "approved":
+        reason = read("what should it learn? (Enter for nothing) ").strip() or None
+        if reason:
+            memory.learn(db, reason)
+    memory.remember(db, author, message, decision, draft=reply, final=final, reason=reason)
+    return decision
