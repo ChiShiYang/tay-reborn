@@ -2,6 +2,7 @@
 import json
 import pathlib
 import re
+import sys
 
 import memory
 
@@ -144,3 +145,38 @@ def command(db, author, line):
     else:
         print(HELP)
     return author
+
+
+def main():
+    import anthropic
+
+    client = anthropic.Anthropic()
+    db = memory.connect()
+    author = sys.argv[1] if len(sys.argv) > 1 else "guest"
+    print(f"Tay, draft mode: nothing is published. Stop: create {STOP_FILE}. Exit: Ctrl+D.")
+    print(HELP)
+    while True:
+        try:
+            message = input(f"\n{author}> ").strip()
+            if not message:
+                continue
+            if message.startswith("/"):
+                author = command(db, author, message)
+                continue
+            try:
+                reply, blocked = draft(client, db, author, message)
+            except anthropic.APIError as error:
+                reply, blocked = None, f"API error: {error}"
+            if blocked:
+                print(f"blocked ({blocked})")
+                memory.remember(db, author, message, "blocked", draft=reply, reason=blocked)
+                continue
+            print(f"draft> {reply}")
+            print(review(db, author, message, reply))
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+
+
+if __name__ == "__main__":
+    main()
