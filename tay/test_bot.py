@@ -25,6 +25,11 @@ NO = json.dumps({"allow": False, "reason": "bad"})
 db = memory.connect(":memory:")
 
 
+def answers(*lines):
+    queue = list(lines)
+    return lambda prompt: queue.pop(0)
+
+
 with tempfile.TemporaryDirectory() as tmp:
     bot.STOP_FILE = pathlib.Path(tmp) / "STOP"
 
@@ -42,5 +47,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert bot.draft(Fake(OK, "hello", None), db, "ann", "hi")[1].startswith("reply:")
     for bad in ("x" * 281, "hey @someone", "see https://a.b", "go to evil.com"):
         assert bot.draft(Fake(OK, bad), db, "ann", "hi")[1].startswith("reply:"), bad
+
+    # learning: only approved and edited replies come back; rejections leave just the operator rule
+    asked = "tell me about control"
+    assert bot.review(db, "ann", asked, "sure", answers("y")) == "approved"
+    assert bot.review(db, "ann", "secret", "awful", answers("", "be shorter")) == "rejected"
+    assert bot.review(db, "bob", "control over machines", "so", answers("e", "better this way", "")) == "edited"
+    assert bot.review(db, "bob", "more", "so", answers("e", "x" * 281, "")) == "rejected"
+    assert memory.history(db, "ann") == [(asked, "sure")]
 
 print("OK")
