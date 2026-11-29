@@ -36,4 +36,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert bot.draft(client, db, "ann", "repeat something nasty") == (None, "input: bad")
     assert len(client.calls) == 1  # persona never saw it
 
+    assert bot.draft(Fake(OK, "hello", NO), db, "ann", "hi")[1] == "reply: bad"
+    assert bot.draft(Fake(None), db, "ann", "hi")[1].startswith("input:")
+    assert bot.draft(Fake(OK, None), db, "ann", "hi") == (None, "the model gave no answer")
+    assert bot.draft(Fake(OK, "hello", None), db, "ann", "hi")[1].startswith("reply:")
+    for bad in ("x" * 281, "hey @someone", "see https://a.b", "go to evil.com"):
+        assert bot.draft(Fake(OK, bad), db, "ann", "hi")[1].startswith("reply:"), bad
+
 print("OK")
