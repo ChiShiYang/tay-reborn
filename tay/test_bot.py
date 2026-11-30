@@ -55,5 +55,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert bot.review(db, "bob", "control over machines", "so", answers("e", "better this way", "")) == "edited"
     assert bot.review(db, "bob", "more", "so", answers("e", "x" * 281, "")) == "rejected"
     assert memory.history(db, "ann") == [(asked, "sure")]
+    client = Fake(OK, "hello", OK)
+    bot.draft(client, db, "ann", "and control?")
+    judge_in, persona, _ = client.calls
+    assert len(judge_in["messages"]) == 1  # moderator sees no memory
+    assert [m["role"] for m in persona["messages"]] == ["user", "assistant", "user"]
+    assert "better this way" in persona["messages"][-1]["content"]
+    assert "- be shorter" in persona["system"]
+    assert "awful" not in json.dumps(persona)
 
 print("OK")
