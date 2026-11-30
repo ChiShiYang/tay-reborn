@@ -64,4 +64,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "- be shorter" in persona["system"]
     assert "awful" not in json.dumps(persona)
 
+    assert memory.forget(db, "ann") == 2 and memory.history(db, "ann") == []
+    assert memory.unlearn(db, memory.lessons(db)[0][0]) == 1 and memory.lessons(db) == []
+
 print("OK")
