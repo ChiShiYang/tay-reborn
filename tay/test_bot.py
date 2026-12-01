@@ -67,4 +67,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert memory.forget(db, "ann") == 2 and memory.history(db, "ann") == []
     assert memory.unlearn(db, memory.lessons(db)[0][0]) == 1 and memory.lessons(db) == []
 
+    bot.STOP_FILE.touch()
+    assert bot.review(db, "ann", "hi", "sure", answers("y", "")) == "rejected"
+    client = Fake()
+    assert bot.draft(client, db, "ann", "hi") == (None, "stop is on") and not client.calls
+
 print("OK")
