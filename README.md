@@ -20,6 +20,22 @@ read -rs "ANTHROPIC_API_KEY?API key: " && export ANTHROPIC_API_KEY && tay/.venv/
 
 The API is paid: up to three model requests per message.
 
+## Memory and learning
+
+Model weights do not change. The bot learns from the operator's decisions, and everything it learned
+can be listed and erased.
+
+| Layer | What is stored | How it is used |
+|---|---|---|
+| Dialogue | approved and edited replies to this person | the last 6 pairs go into the request |
+| Examples | similar approved replies to other people | up to 4 samples of style |
+| Rules | what the operator wrote after rejecting or editing | added to the persona |
+
+Rejected and blocked replies are never reused. User messages never become rules:
+that is how Tay was broken in 2016.
+
+Commands: `/lesson TEXT`, `/lessons`, `/unlearn N`, `/forget`, `/who NAME`.
+
 ## Code origin and license
 
 Everything outside `tay/` is code inherited from
