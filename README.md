@@ -36,6 +36,20 @@ that is how Tay was broken in 2016.
 
 Commands: `/lesson TEXT`, `/lessons`, `/unlearn N`, `/forget`, `/who NAME`.
 
+## Keys
+
+The repository is meant to be public. Keys are passed only through environment variables.
+Never put them in code, the README, issues or commits.
+
+## Safety
+
+- Only what a human approved is remembered for reuse.
+- A model refusal or a cut-off answer blocks the draft.
+- The file `tay/STOP` stops draft generation.
+- `tay/memory.db` contains user messages and is excluded from git.
+
+Check without a key: `python3 tay/test_bot.py`
+
 ## Code origin and license
 
 Everything outside `tay/` is code inherited from
