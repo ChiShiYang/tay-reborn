@@ -50,6 +50,12 @@ Never put them in code, the README, issues or commits.
 
 Check without a key: `python3 tay/test_bot.py`
 
+## Not done yet
+
+Connecting to X: reading mentions, publishing approved replies, one reply per mention,
+opt-out on request. Automated replies first need
+[written approval from X](https://help.x.com/en/rules-and-policies/x-automation).
+
 ## Code origin and license
 
 Everything outside `tay/` is code inherited from
